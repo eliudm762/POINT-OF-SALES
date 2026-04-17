@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ELTECH POS - Admin Dashboard</title>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/dashboard.css">
+
+    <!-- Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Chart -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <!-- ================= SIDEBAR ================= -->
+    <aside class="sidebar" id="sidebar">
+
+        <!-- ☰ TOGGLE (TOP LEFT INSIDE SIDEBAR) -->
+        <div class="sidebar-toggle">
+            <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+        </div>
+
+        <!-- LOGO -->
+        <div class="sidebar-header">
+            <h2>ELTECH</h2>
+            <span>ADMIN PANEL</span>
+        </div>
+<div id="liveClock" style="font-weight:bold; font-size:16px;"></div>
+        <!-- NAV -->
+        <nav class="sidebar-nav">
+
+            <div class="nav-item active" onclick="switchTab('dashboard', this)">
+                <span class="icon">📊</span>
+                <span class="text">Dashboard</span>
+            </div>
+
+            <div class="nav-item" onclick="switchTab('products', this)">
+                <span class="icon">📦</span>
+                <span class="text">Products</span>
+            </div>
+
+            <div class="nav-item" onclick="switchTab('cashiers', this)">
+                <span class="icon">👥</span>
+                <span class="text">Cashiers</span>
+            </div>
+
+            <div class="nav-item" onclick="switchTab('sales', this)">
+                <span class="icon">💰</span>
+                <span class="text">Sales Reports</span>
+            </div>
+            <div class="nav-item" onclick="switchTab('salesSummary', this)">
+    <span class="icon">📈</span>
+    <span class="text">Sales Summary</span>
+</div>
+
+            <div class="nav-item" onclick="switchTab('settings', this)">
+                <span class="icon">⚙️</span>
+                <span class="text">Settings</span>
+            </div>
+
+        </nav>
+
+        <!-- FOOTER -->
+        <div class="sidebar-footer">
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+
+    </aside>
+
+    <!-- ================= MAIN ================= -->
+    <main class="main-content">
+
+        <!-- 🔝 TOPBAR -->
+        <div class="topbar">
+            <h1 id="pageTitle">Dashboard</h1>
+
+            <div class="topbar-actions">
+                <button onclick="toggleTheme()" class="btn-primary">
+                    🌙 Theme
+                </button>
+            </div>
+        </div>
+
+        <!-- ================= DASHBOARD ================= -->
+        <div id="dashboardTab" class="tab-content">
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3 id="todaySales">KSh 0</h3>
+                    <p>Today Sales</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3 id="transactionsCount">0</h3>
+                    <p>Transactions</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3 id="topProduct">-</h3>
+                    <p>Top Product</p>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <h2>Sales Overview</h2>
+                <canvas id="salesChart"></canvas>
+            </div>
+
+            <button class="btn-primary" onclick="exportSalesCSV()">
+                ⬇ Export Sales CSV
+            </button>
+
+        </div>
+
+        <!-- ================= PRODUCTS ================= -->
+        <div id="productsTab" class="tab-content" style="display:none;">
+
+            <div class="section-header">
+                <h2>Products</h2>
+         
+                <button class="btn-primary" onclick="openProductModal()">+ Add Product</button>
+            </div>
+
+            <div class="table-container">
+                <table id="productsTable" class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Stock</th>
+                            <th>Buying</th>
+                            <th>Selling</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+        </div>
+
+        <!-- ================= CASHIERS ================= -->
+        <!-- ================= CASHIERS ================= -->
+<div id="cashiersTab" class="tab-content" style="display:none;">
+
+    <!-- HEADER WITH BUTTON (FIXED) -->
+    <div class="section-header">
+        <h2>Cashiers</h2>
+        <button class="btn-primary" onclick="openCashierModal()">+ Add Cashier</button>
+    </div>
+
+    <!-- TABLE -->
+    <div class="table-container">
+        <table id="cashiersTable" class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+</div>
+
+
+
+        <!-- ================= SALES ================= -->
+     <div id="salesTab" class="tab-content" style="display:none;">
+    <h2>Sales Reports</h2>
+
+    <!-- ✅ FILTERS (CORRECT PLACE) -->
+    <div style="display:flex; gap:10px; margin-bottom:15px; flex-wrap:wrap;">
+
+        <select id="filterPeriod" onchange="loadSales()">
+            <option value="">All Time</option>
+            <option value="today">Today</option>
+            <option value="week">Weekly</option>
+            <option value="month">Monthly</option>
+            <option value="year">Yearly</option>
+        </select>
+
+        <select id="filterCashier" onchange="loadSales()">
+            <option value="">All Cashiers</option>
+        </select>
+
+        <button class="btn-primary" onclick="printSales()">Print</button>
+
+    </div>
+
+
+<!-- ✅ TABLE -->
+<div class="table-container">
+    <table id="salesTable" class="data-table">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Cashier</th>
+                <th>Items</th>
+                <th>Subtotal</th>
+                <th>Tax</th>
+                <th>Total</th>
+                <th>Payment</th>
+                <th>Profit</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+</div>
+
+<!-- ✅ SUMMARY TEXT (optional extra info) -->
+<div id="salesSummary" style="margin-top:15px; font-weight:600; color:#111;"></div>
+</div> <!-- END salesTab -->
+
+
+
+<!-- ✅ SALES SUMMARY (CORRECT POSITION) -->
+<div id="salesSummaryTab" class="tab-content" style="display:none;">
+
+    <h2>Sales Summary</h2>
+
+    <div style="margin-bottom:15px;">
+        <select id="summaryPeriod" onchange="loadSalesSummary()">
+            <option value="">All Time</option>
+            <option value="today">Today</option>
+            <option value="week">Weekly</option>
+            <option value="month">Monthly</option>
+            <option value="year">Yearly</option>
+        </select>
+    </div>
+
+    <div style="display:flex; gap:15px; flex-wrap:wrap;">
+        <div class="stat-card"><h3 id="sumTotalSales">KSh 0</h3><p>Total Sales</p></div>
+        <div class="stat-card"><h3 id="sumProfit">KSh 0</h3><p>Total Profit</p></div>
+        <div class="stat-card"><h3 id="sumMpesa">KSh 0</h3><p>Mpesa</p></div>
+        <div class="stat-card"><h3 id="sumCash">KSh 0</h3><p>Cash</p></div>
+        <div class="stat-card"><h3 id="sumBank">KSh 0</h3><p>Bank</p></div>
+        <div class="stat-card"><h3 id="sumDebt">KSh 0</h3><p>Debt</p></div>
+    </div>
+
+</div>
+        <!-- ================= SETTINGS ================= -->
+        <div id="settingsTab" class="tab-content" style="display:none;">
+            <h2>Settings</h2>
+
+            <div class="form-group">
+                <label>Store Name</label>
+                <input id="storeName" class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label>Tax Rate</label>
+                <input id="taxRate" type="number" class="form-control">
+            </div>
+
+            <button class="btn-primary" onclick="saveSettings()">Save</button><br><br>
+            <button class="btn-primary" onclick="openAdminModal()">
+    Update Admin Account
+</button>
+        </div>
+
+    </main>
+</div>
+<!-- ================= CASHIER MODAL ================= -->
+<div id="cashierModal" class="modal">
+
+    <div class="modal-box">
+
+        <!-- HEADER -->
+        <div class="modal-header">
+            <h2>Add Cashier</h2>
+            <span class="close-btn" onclick="closeCashierModal()">✖</span>
+        </div>
+
+        <!-- BODY -->
+        <div class="modal-body">
+
+            <div class="form-group">
+                <label>Full Name</label>
+                <input id="cashierName" type="text" class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label>Email Address</label>
+                <input id="cashierEmail" type="email" class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label>Phone Number</label>
+                <input id="cashierPhone" type="text" class="form-control">
+            </div>
+
+        </div>
+
+        <!-- FOOTER -->
+        <div class="modal-footer">
+            <button class="btn-secondary" onclick="closeCashierModal()">Cancel</button>
+            <button class="btn-primary" onclick="saveCashier()">Save Cashier</button>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ================= PRODUCT MODAL ================= -->
+<!-- ================= PRODUCT MODAL ================= -->
+<div id="productModal" class="modal">
+
+    <div class="modal-box">
+
+        <div class="modal-header">
+            <h3 id="modalTitle">Add Product</h3>
+            <span class="close-btn" onclick="closeProductModal()">✖</span>
+        </div>
+
+        <div class="modal-body">
+
+            <input type="hidden" id="productId">
+
+            <div class="form-group">
+                <label>Product Name</label>
+                <input id="productName" class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label>Buying Price</label>
+                <input id="buyingPrice" type="number" class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label>Selling Price</label>
+                <input id="sellingPrice" type="number" class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label>Stock</label>
+                <input id="productStock" type="number" class="form-control">
+            </div>
+
+        </div>
+
+        <div class="modal-footer">
+            <button class="btn-secondary" onclick="closeProductModal()">Cancel</button>
+            <button class="btn-primary" onclick="saveProduct()">Save Product</button>
+        </div>
+
+    </div>
+
+</div>
+<!-- ================= ADMIN SETTINGS MODAL ================= -->
+<div id="adminModal" class="modal">
+
+    <div class="modal-box">
+
+        <div class="modal-header">
+            <h2>Update Admin Account</h2>
+            <span class="close-btn" onclick="closeAdminModal()">✖</span>
+        </div>
+
+        <div class="modal-body">
+
+            <div class="form-group">
+                <label>Username</label>
+                <input id="adminUsername" class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label>Email</label>
+                <input id="adminEmail" type="email" class="form-control">
+            </div>
+            
+            <div class="form-group">
+                <label>Current Password</label>
+                <input id="oldPassword" type="password" placeholder="Current Password" class="form-control">
+            </div>
+
+
+            <div class="form-group">
+                <label>New Password</label>
+                <input id="adminPassword" type="password" class="form-control">
+            </div>
+
+        </div>
+
+        <div class="modal-footer">
+            <button class="btn-secondary" onclick="closeAdminModal()">Cancel</button>
+            <button class="btn-primary" onclick="updateAdminAccount()">Save Changes</button>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- JS -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+<script src="js/main.js"></script>
+<script src="js/admin-dashboard.js"></script>
+
+<script>
+function toggleSidebar() {
+    document.getElementById("sidebar").classList.toggle("collapsed");
+}
+</script>
+
+</body>
+</html>

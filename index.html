@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ELTECH POS</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <!-- TOP LOGO -->
+    <div class="logo-top">ELTECH</div>
+
+    <!-- MAIN CONTENT -->
+    <div class="home-container">
+
+       <h1 class="welcome-text">
+    <h1>
+    <span id="typingText"></span><span id="cursor">|</span>
+</h1>
+
+        <p class="subtitle">
+            Smart, fast and reliable point of sale system for modern businesses.
+        </p>
+
+        <div class="roles">
+
+            <div class="role-card">
+                <h3>Administrator</h3>
+                <button onclick="selectRole('admin')">Enter</button>
+            </div>
+
+            <div class="role-card">
+                <h3>Cashier</h3>
+                <button onclick="selectRole('cashier')">Enter</button>
+            </div>
+
+        </div>
+
+
+    </div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>

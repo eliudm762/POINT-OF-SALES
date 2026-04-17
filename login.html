@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ELTECH POS - Login</title>
+
+<link rel="stylesheet" href="css/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+<div class="login-container">
+
+    <div class="login-card">
+
+        <h1 class="logo">ELTECH</h1>
+        <h2 id="welcomeText" style="text-align:center; font-weight:600;"></h2>
+
+        <div class="role-pill" id="roleLabel">Loading...</div>
+
+        <!-- IMPORTANT: prevent refresh -->
+        <form id="loginForm">
+            <div class="form-group">
+                <label>Email / Username</label>
+                <input type="text" id="username" placeholder="Enter email or username" required>
+            </div>
+
+            <div class="form-group">
+                <label>Password </label>
+                <div class="password-wrapper">
+                    <input type="password" id="password" placeholder="Enter password" required>
+                    <button type="button" onclick="togglePassword('password')">👁</button>
+                </div>
+            </div>
+
+            <button type="submit" class="login-btn" id="loginBtn">
+                Sign In
+            </button>
+
+            <div id="errorMsg" class="error-message"></div>
+        </form>
+
+        <div class="back-link">
+            <a href="index.html">← Back to Role Selection</a>
+        </div>
+
+    </div>
+
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+<script src="js/main.js"></script>
+
+<script>
+// ✅ DO NOT redeclare currentRole here
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    // Get role from session
+    let role = sessionStorage.getItem('selectedRole') || 'cashier';
+
+    if (role === 'administrator') role = 'admin';
+
+    // Update UI
+    document.getElementById('roleLabel').textContent =
+        role === 'admin' ? 'Admin Portal' : 'Cashier Portal';
+
+    document.getElementById('loginBtn').textContent =
+        role === 'admin'
+            ? 'Sign In as Admin'
+            : 'Sign In as Cashier';
+
+    // ✅ HANDLE FORM SUBMIT PROPERLY
+    document.getElementById("loginForm").addEventListener("submit", function(e) {
+        e.preventDefault(); // STOP refresh
+        login(role);        // call main.js login
+    });
+
+});
+</script>
+
+</body>
+</html>
